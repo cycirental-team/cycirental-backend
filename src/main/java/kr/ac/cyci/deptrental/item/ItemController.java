@@ -1,3 +1,4 @@
+
 package kr.ac.cyci.deptrental.item;
 
 import java.util.List;
@@ -12,36 +13,47 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/items")
 public class ItemController {
+
     private final ItemRepository repository;
 
     public ItemController(ItemRepository repository) {
         this.repository = repository;
     }
 
-    // 목록 조회: /api/items?query=VR&category=촬영/영상&availableOnly=true
+    // 물품 목록 조회
     @GetMapping
     public List<Item> list(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) String category,
             @RequestParam(defaultValue = "false") boolean availableOnly) {
-        return repository.search(blankToNull(query), blankToNull(category), availableOnly);
+
+        return repository.search(
+                blankToNull(query),
+                blankToNull(category),
+                availableOnly);
     }
 
-    // 카테고리 목록: /api/items/categories
+    // 카테고리 목록 조회
     @GetMapping("/categories")
     public List<String> categories() {
         return repository.findAllCategories();
     }
 
-    // 상세 조회: /api/items/1
+    // 물품 상세 조회
     @GetMapping("/{id}")
     public Item detail(@PathVariable Long id) {
-        return repository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Item not found"));
+
+        return repository.findById(id)
+                .filter(item -> !item.isDeleted())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "물품을 찾을 수 없습니다."));
     }
 
-    // 빈칸("")으로 오면 "안 보낸 것"으로 처리
     private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+        return value == null || value.isBlank()
+                ? null
+                : value.trim();
     }
 }
