@@ -12,7 +12,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 // 대여 API에서 오류가 나면 앱이 읽을 수 있는 안내 문구(detail)로 바꿔서 돌려줌
 // (AuthExceptionHandler와 같은 방식, 대여 컨트롤러에만 적용)
-@RestControllerAdvice(assignableTypes = {RentalController.class, AdminRentalController.class})
+@RestControllerAdvice(assignableTypes = {
+        RentalController.class,
+        AdminRentalController.class,
+        kr.ac.cyci.deptrental.item.ItemController.class,
+        kr.ac.cyci.deptrental.item.AdminItemController.class
+})
 public class RentalExceptionHandler {
 
     // 입력값이 비었을 때 (예: 반납 예정일을 안 보냄)
