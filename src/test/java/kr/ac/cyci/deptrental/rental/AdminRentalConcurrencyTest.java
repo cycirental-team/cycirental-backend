@@ -47,6 +47,7 @@ class AdminRentalConcurrencyTest {
     }
 
     private void removeItem(Long itemId) {
+        jdbc.update("DELETE FROM notifications WHERE rental_id IN (SELECT id FROM rentals WHERE item_id = ?)", itemId);
         jdbc.update("DELETE FROM rentals WHERE item_id = ?", itemId);
         jdbc.update("DELETE FROM items WHERE id = ?", itemId);
     }
