@@ -7,6 +7,7 @@ import kr.ac.cyci.deptrental.auth.User;
 import kr.ac.cyci.deptrental.auth.UserRepository;
 import kr.ac.cyci.deptrental.item.Item;
 import kr.ac.cyci.deptrental.item.ItemRepository;
+import kr.ac.cyci.deptrental.notification.NotificationService;
 import kr.ac.cyci.deptrental.rental.dto.AdminRentalResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,16 +23,18 @@ public class AdminRentalService {
     private final ItemRepository items;
     private final UserRepository users;
     private final AuthService auth;
+    private final NotificationService notifications;
 
     private final TransactionTemplate writeTx; // 저장용 (만료 처리, 승인, 거절, 반납 완료)
     private final TransactionTemplate readTx;  // 조회용 (readOnly)
 
     public AdminRentalService(RentalRepository rentals, ItemRepository items, UserRepository users,
-                              AuthService auth, PlatformTransactionManager transactionManager) {
+                              AuthService auth, PlatformTransactionManager transactionManager, NotificationService notifications) {
         this.rentals = rentals;
         this.items = items;
         this.users = users;
         this.auth = auth;
+        this.notifications = notifications;
 
         this.writeTx = new TransactionTemplate(transactionManager);
         this.readTx = new TransactionTemplate(transactionManager);
@@ -69,6 +72,7 @@ public class AdminRentalService {
             }
 
             rental.approve(); // 재고를 줄인 다음에 상태 변경 (재고가 없으면 여기까지 안 옴)
+            notifications.create(rental.getUserId(), rental.getId(), "RENTAL_APPROVED", "대여 신청이 승인되었습니다.");
             return toResponse(rental);
         });
     }
@@ -87,6 +91,7 @@ public class AdminRentalService {
             }
 
             rental.reject(reason.trim()); // 앞뒤 공백은 빼고 저장
+            notifications.create(rental.getUserId(), rental.getId(), "RENTAL_REJECTED", "대여 신청이 거절되었습니다. 사유: " + reason.trim());
             return toResponse(rental);
         });
     }
