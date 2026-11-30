@@ -65,7 +65,8 @@ public class RentalService {
                 throw error(HttpStatus.BAD_REQUEST, "반납 예정일은 내일부터 " + MAX_RENTAL_DAYS + "일 이내로 선택해 주세요.");
             }
 
-            Item item = items.findById(request.itemId()) // 있는 물품인지
+            Item item = items.lockById(request.itemId())
+                    .filter(current -> !current.isDeleted())
                     .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "물품을 찾을 수 없습니다."));
 
             if (item.getAvailableQuantity() <= 0) { // 재고 있는지 (재고는 관리자가 승인할 때 줄어듦)
