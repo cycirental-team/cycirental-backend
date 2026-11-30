@@ -201,9 +201,9 @@ GET http://127.0.0.1:8080/api/items/1
 | --- | --- | --- |
 | POST | `/api/admin/items` | 물품 등록 |
 | PUT | `/api/admin/items/{id}` | 물품명·분류·보관 장소·수량 수정 |
-| DELETE | `/api/admin/items/{id}` | 대여 이력이 없는 물품 삭제 |
+| DELETE | `/api/admin/items/{id}` | 물품 삭제(진행 중인 대여가 없을 때 가능) |
 
-등록·수정 요청은 `name`, `category`, `description`(보관 장소), `totalQuantity`, `availableQuantity`를 사용합니다. 대여 이력이 있는 물품은 기록 및 외래 키를 보호하기 위해 삭제할 수 없습니다. 수정할 때도 이미 대여 중인 수량은 유지해야 합니다.
+등록·수정 요청은 `name`, `category`, `description`(보관 장소), `totalQuantity`, `availableQuantity`를 사용합니다. 진행 중인 대여가 있는 물품은 삭제할 수 없습니다. 대여 이력이 없는 물품은 실제 삭제하며, 종료된 대여 이력이 있는 물품은 논리적 삭제하여 기존 대여 기록을 보존합니다. 삭제된 물품은 조회 및 신규 대여 대상에서 제외됩니다. 수정할 때도 이미 대여 중인 수량은 유지해야 합니다.
 
 대여 신청 요청 예시:
 
